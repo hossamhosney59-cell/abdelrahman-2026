@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abdelrahman | مهرجانات 2026</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0b0b12;color:#fff}
+header{padding:28px;text-align:center;background:linear-gradient(135deg,#ff004c,#7b00ff)}
+h1{margin:0;font-size:38px}input{width:92%;max-width:600px;padding:14px;border-radius:30px;border:0;font-size:17px}
+.tabs{text-align:center;padding:16px}button{padding:10px 18px;border:0;border-radius:25px;margin:4px;cursor:pointer;font-weight:bold}
+.active{background:#ff004c;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:18px;max-width:1100px;margin:auto}
+.card{background:#1a1a28;padding:18px;border-radius:18px}.card h3{margin:8px 0}.tag{color:#ffcc00;font-size:13px}
+a{color:#fff;text-decoration:none}.fav{background:#333;color:#fff}.on{background:#ffcc00;color:#000}
+</style>
+</head>
+<body>
+<header><h1>🎧 Abdelrahman</h1><p>مهرجانات 2026</p>
+<input id="search" placeholder="ابحث عن مهرجان أو مطرب..."></header>
+
+<div class="tabs">
+<button class="tab active" onclick="setFilter('all',this)">الكل</button>
+<button class="tab" onclick="setFilter('fav',this)">❤️ المفضلة</button>
+<button class="tab" onclick="setFilter('ring',this)">📱 نغمات</button>
+</div>
+
+<div class="grid" id="list"></div>
+
+<script>
+const songs=[
+{t:"استراحة محارب ورجعت",a:"عصام صاصا",ring:true,file:"songs/esteraha.mp3"},
+{t:"أخوك واجهة",a:"محمد رمضان وعصام صاصا",ring:true,file:"songs/akhok.mp3"},
+{t:"طب ب بحبك",a:"حمو المرشدي",ring:true,file:"songs/tabb.mp3"},
+{t:"يا حبيبنا",a:"حكيم وحودة بندق",ring:true,file:"songs/yahabibna.mp3"},
+{t:"لما كانت كدابة",a:"عصام صاصا",ring:false,file:"songs/kadaba.mp3"},
+{t:"أنا عيني على التاتو",a:"حمو بيكا وحسن شاكوش",ring:false,file:"songs/tattoo.mp3"},
+{t:"شمس المجرة",a:"حمو بيكا وحسن شاكوش وعمر كمال",ring:true,file:"songs/shams.mp3"},
+{t:"أجدع راجل",a:"حمو بيكا وحسن البرنس",ring:false,file:"songs/agdaa.mp3"},
+{t:"غلبان وآمن للبشر",a:"عصام صاصا",ring:false,file:"songs/ghalban.mp3"},
+{t:"لسه في جمدان",a:"حسن شاكوش وعمر كمال",ring:true,file:"songs/gamadan.mp3"}
+];
+let filter="all";
+let favs=JSON.parse(localStorage.getItem("favs")||"[]");
+
+function setFilter(f,btn){filter=f;document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));btn.classList.add("active");render()}
+function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];localStorage.setItem("favs",JSON.stringify(favs));render()}
+
+function render(){
+ const q=document.getElementById("search").value.trim();
+ let data=songs.filter(s=>(s.t+s.a).includes(q));
+ if(filter==="fav")data=data.filter(s=>favs.includes(s.t));
+ if(filter==="ring")data=data.filter(s=>s.ring);
+ document.getElementById("list").innerHTML=data.length?data.map(s=>`
+ <div class="card">
+  <div class="tag">${s.ring?"📱 تنفع نغمة":"🔥 مهرجان 2026"}</div>
+  <h3>${s.t}</h3><p>${s.a}</p>
+  <audio controls style="width:100%" src="${s.file}"></audio><br><br>
+  <button class="fav ${favs.includes(s.t)?'on':''}" onclick="toggleFav('${s.t}')">❤️ مفضلة</button>
+  <button><a href="${s.file}" download>⬇️ تحميل</a></button>
+  <button><a target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.t+' '+s.a)}">▶️ يوتيوب</a></button>
+ </div>`).join(""):"<p>مفيش نتائج</p>";
+}
+document.getElementById("search").oninput=render;render();
+</script>
+</body>
+</html>
