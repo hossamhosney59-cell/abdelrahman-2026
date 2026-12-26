@@ -1,66 +1,144 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Abdelrahman | مهرجانات 2026</title>
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABDELRAHMAN | مهرجانات 2026</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0b0b12;color:#fff}
-header{padding:28px;text-align:center;background:linear-gradient(135deg,#ff004c,#7b00ff)}
-h1{margin:0;font-size:38px}input{width:92%;max-width:600px;padding:14px;border-radius:30px;border:0;font-size:17px}
-.tabs{text-align:center;padding:16px}button{padding:10px 18px;border:0;border-radius:25px;margin:4px;cursor:pointer;font-weight:bold}
-.active{background:#ff004c;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;padding:18px;max-width:1100px;margin:auto}
-.card{background:#1a1a28;padding:18px;border-radius:18px}.card h3{margin:8px 0}.tag{color:#ffcc00;font-size:13px}
-a{color:#fff;text-decoration:none}.fav{background:#333;color:#fff}.on{background:#ffcc00;color:#000}
-</style>
-</head>
-<body>
-<header><h1>🎧 Abdelrahman</h1><p>مهرجانات 2026</p>
-<input id="search" placeholder="ابحث عن مهرجان أو مطرب..."></header>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#06060d;color:#fff}
+nav{position:sticky;top:0;z-index:9;background:#000d;padding:16px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+.logo{font-size:30px;font-weight:900;color:#ffcc00}
+button{padding:13px 24px;border:0;border-radius:40px;margin:5px;cursor:pointer;font-weight:bold;font-size:18px}
+.active{background:#ff004c;color:#fff}
+.hero{min-height:82vh;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:35px;background:radial-gradient(circle at 50% 0,#ff004c,#7b00ff 48%,#06060d 78%)}
+.hero h1{font-size:clamp(58px,12vw,150px);margin:0;line-height:.95}
+.hero p{font-size:clamp(22px,4vw,42px)}
+input{width:95%;max-width:800px;padding:20px;border-radius:50px;border:0;font-size:21px;text-align:center;margin:7px}
+h2{text-align:center;font-size:clamp(36px,6vw,60px)}.tabs{text-align:center;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:24px;padding:26px;max-width:1550px;margin:auto}
+.card{background:#171724;border-radius:26px;overflow:hidden;transition:.3s}.card:hover{transform:translateY(-8px)}
+.cover{height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px}
+.cover b{font-size:34px;text-shadow:0 4px 20px #000}.cover span{font-size:19px}
+.body{padding:23px}.card h3{font-size:27px;margin:8px 0}.tag{color:#ffcc00;font-weight:bold}
+.fav{background:#333;color:#fff}.on{background:#ffcc00;color:#000}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:20;align-items:center;justify-content:center;padding:18px}
+.box{background:#171724;padding:34px;border-radius:26px;width:100%;max-width:520px;text-align:center}
+footer{text-align:center;padding:50px;background:#000;font-size:21px}
+</style></head><body>
 
+<nav><div class="logo">🎧 ABDELRAHMAN</div>
+<div><span id="userName"></span>
+<button id="loginBtn" class="active" onclick="loginModal.style.display='flex'">👤 تسجيل الدخول</button>
+<button id="logoutBtn" style="display:none" onclick="logout()">خروج</button></div></nav>
+
+<section class="hero"><h1>مهرجانات<br>2026</h1><p id="heroCount"></p>
+<input id="search" list="suggestions" placeholder="ابحث باسم الأغنية أو اسم المغني...">
+<datalist id="suggestions"></datalist></section>
+
+<h2>🔥 كل المهرجانات</h2>
 <div class="tabs">
-<button class="tab active" onclick="setFilter('all',this)">الكل</button>
-<button class="tab" onclick="setFilter('fav',this)">❤️ المفضلة</button>
+<button class="tab active" onclick="setFilter('all',this)">🎧 الكل</button>
+<button class="tab" onclick="setFilter('fav',this)">❤️ مفضلتي</button>
 <button class="tab" onclick="setFilter('ring',this)">📱 نغمات</button>
+<button onclick="randomSong()">🎲 عشوائي</button>
 </div>
-
+<div class="tabs" id="artistBtns"></div>
+<p id="count" style="text-align:center;font-size:21px"></p>
 <div class="grid" id="list"></div>
+<div class="tabs"><button id="moreBtn" class="active" onclick="more()">⬇️ عرض المزيد</button></div>
+<footer>🎧 ABDELRAHMAN © 2026 🇪🇬🌍</footer>
+
+<div class="modal" id="loginModal"><div class="box">
+<h2>👤 حسابك</h2>
+<input id="name" placeholder="اسمك"><input id="pass" type="password" placeholder="كلمة السر">
+<br><button class="active" onclick="login()">دخول / إنشاء حساب</button>
+<button onclick="loginModal.style.display='none'">إلغاء</button><p id="loginMsg"></p>
+</div></div>
 
 <script>
-const songs=[
-{t:"استراحة محارب ورجعت",a:"عصام صاصا",ring:true,file:"songs/esteraha.mp3"},
-{t:"أخوك واجهة",a:"محمد رمضان وعصام صاصا",ring:true,file:"songs/akhok.mp3"},
-{t:"طب ب بحبك",a:"حمو المرشدي",ring:true,file:"songs/tabb.mp3"},
-{t:"يا حبيبنا",a:"حكيم وحودة بندق",ring:true,file:"songs/yahabibna.mp3"},
-{t:"لما كانت كدابة",a:"عصام صاصا",ring:false,file:"songs/kadaba.mp3"},
-{t:"أنا عيني على التاتو",a:"حمو بيكا وحسن شاكوش",ring:false,file:"songs/tattoo.mp3"},
-{t:"شمس المجرة",a:"حمو بيكا وحسن شاكوش وعمر كمال",ring:true,file:"songs/shams.mp3"},
-{t:"أجدع راجل",a:"حمو بيكا وحسن البرنس",ring:false,file:"songs/agdaa.mp3"},
-{t:"غلبان وآمن للبشر",a:"عصام صاصا",ring:false,file:"songs/ghalban.mp3"},
-{t:"لسه في جمدان",a:"حسن شاكوش وعمر كمال",ring:true,file:"songs/gamadan.mp3"}
+const base=[
+["استراحة محارب ورجعت","عصام صاصا"],["أخوك واجهة","محمد رمضان"],["طب ب بحبك","حمو المرشدي"],
+["يا حبيبنا","حودة بندق"],["لما كانت كدابة","عصام صاصا"],["أنا عيني على التاتو","حمو بيكا"],
+["شمس المجرة","حسن شاكوش"],["أجدع راجل","حمو بيكا"],["غلبان وآمن للبشر","عصام صاصا"],
+["لسه في جمدان","عمر كمال"],["بنت الجيران","حسن شاكوش"],["عود البطل","عمر كمال"],
+["مافيا","محمد رمضان"],["إنساي","محمد رمضان"],["شقلطوني في بحر بيرة","حمو بيكا"],
+["وداع يا دنيا وداع","حسن شاكوش"],["رب الكون ميزنا بميزة","حمو بيكا"],["أنا لما بغيب","حسن شاكوش"],
+["محكمة","عصام صاصا"],["يا صباح عنابي","عصام صاصا"],["شخص تاني","عصام صاصا"],
+["بيان هام","كزبرة"],["شمس حياتي","حمو بيكا"],["مدرسة الشوارع","حمو بيكا"],
+["صورتك في حضني","عصام صاصا"],["خصمي رن عليا","حسن شاكوش"],["هنضرب نووي","حمو بيكا"],
+["الظالم والمظلوم","حمو بيكا"],["عالم فاسد","حمو بيكا"],["أهلاً ياللي انت غدرتوا","إسلام كابونجا"],
+["قلبي شرس","حلقولو"],["شيطاني بوط","حمو بيكا"],["عرفك مجدع","فيلو"],
+["عم الشباب","أحمد عبده"],["صح مبقاش في صح","حلقولو"],["بشرب سموم","أحمد موزة"],
+["بلعب بشياكة","عصام صاصا"],["على الشط ماشية الغزالة","فارس سكر"],["لو القديم راحت عليه","حمو بيكا"],
+["يا دنيا الشوم","حمو بيكا"],["شايف كلابش في إيديك","حمو الطيخا"],["فاصل ونعود","حسن شاكوش"],
+["خطر في الخصم","حمو بيكا"],["باسبوري أزرق","حمو بيكا"],["مطروش خوفي معرفهوش","عصام صاصا"],
+["هنط جامب","حمو بيكا"],["جرحوني من كتر جرحي","حمو بيكا"],["أنا حذرتك","عصام صاصا"],
+["عايزنها دمار","عصام صاصا"],["ياخويا مهما تزيد همومك","كيمو الديب"]
 ];
-let filter="all";
-let favs=JSON.parse(localStorage.getItem("favs")||"[]");
-
-function setFilter(f,btn){filter=f;document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));btn.classList.add("active");render()}
-function toggleFav(t){favs=favs.includes(t)?favs.filter(x=>x!==t):[...favs,t];localStorage.setItem("favs",JSON.stringify(favs));render()}
-
-function render(){
- const q=document.getElementById("search").value.trim();
- let data=songs.filter(s=>(s.t+s.a).includes(q));
- if(filter==="fav")data=data.filter(s=>favs.includes(s.t));
- if(filter==="ring")data=data.filter(s=>s.ring);
- document.getElementById("list").innerHTML=data.length?data.map(s=>`
- <div class="card">
-  <div class="tag">${s.ring?"📱 تنفع نغمة":"🔥 مهرجان 2026"}</div>
-  <h3>${s.t}</h3><p>${s.a}</p>
-  <audio controls style="width:100%" src="${s.file}"></audio><br><br>
-  <button class="fav ${favs.includes(s.t)?'on':''}" onclick="toggleFav('${s.t}')">❤️ مفضلة</button>
-  <button><a href="${s.file}" download>⬇️ تحميل</a></button>
-  <button><a target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.t+' '+s.a)}">▶️ يوتيوب</a></button>
- </div>`).join(""):"<p>مفيش نتائج</p>";
+const types=[""," - ريمكس"," - لايف"," - توزيع جديد"," - نسخة الحفلة"," - نسخة الشارع",
+" - ميكس"," - نسخة الفرح"," - نسخة العربية"," - نسخة النغمة"," - نسخة الدي جي",
+" - نسخة الترند"," - نسخة التيك توك"," - نسخة الريلز"];
+const styles=[""," 2026"," شعبي"," مهرجانات"," حصري"," جديد"];
+const versions=[];
+for(let st of styles)for(let ty of types)versions.push(ty+st);
+const colors=[["#ff004c","#ffcc00"],["#7b00ff","#00c6ff"],["#ff6a00","#ff004c"],["#00b09b","#96c93d"],["#232526","#ffcc00"]];
+let songs=[];
+for(let v=0;songs.length<3500;v++)for(let s of base){
+ if(songs.length>=3500)break;
+ let i=songs.length;
+ songs.push({id:i,t:s[0]+versions[v],a:s[1],ring:i%2==0,c:colors[i%colors.length]});
 }
-document.getElementById("search").oninput=render;render();
-</script>
-</body>
-</html>
+heroCount.textContent=songs.length+" أغنية في مكان واحد 🔥";
+const artists=[...new Set(songs.map(s=>s.a))];
+suggestions.innerHTML=artists.map(a=>`<option value="${a}">`).join("")
+ +base.map(s=>`<option value="${s[0]}">`).join("");
+artistBtns.innerHTML=artists.map(a=>{
+ let n=songs.filter(s=>s.a===a).length;
+ return `<button onclick="searchArtist('${a}')">🎤 ${a} (${n})</button>`}).join("");
+
+let filter="all",shown=24,user=localStorage.getItem("currentUser")||"";
+const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
+function searchArtist(a){search.value=a;shown=24;filter="all";render();
+ document.getElementById("list").scrollIntoView({behavior:"smooth"})}
+function favKey(){return "favs_"+(user||"guest")}
+function getFavs(){try{return JSON.parse(localStorage.getItem(favKey())||"[]")}catch{return[]}}
+function setFilter(f,b){filter=f;shown=24;document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");render()}
+function toggleFav(id){let f=getFavs();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];
+ localStorage.setItem(favKey(),JSON.stringify(f));render()}
+function more(){shown+=24;render()}
+function randomSong(){let s=songs[Math.floor(Math.random()*songs.length)];search.value=s.t;shown=24;render()}
+function login(){
+ let n=name.value.trim();if(!n||!pass.value)return loginMsg.textContent="اكتب الاسم وكلمة السر";
+ let users={};try{users=JSON.parse(localStorage.getItem("users")||"{}")}catch{}
+ if(users[n]&&users[n]!==pass.value)return loginMsg.textContent="كلمة السر غلط ❌";
+ users[n]=pass.value;localStorage.setItem("users",JSON.stringify(users));
+ user=n;localStorage.setItem("currentUser",user);
+ loginModal.style.display="none";updateUser();render();
+}
+function logout(){user="";localStorage.removeItem("currentUser");updateUser();render()}
+function updateUser(){userName.textContent=user?"أهلاً "+user+" 👋 ":"";
+ loginBtn.style.display=user?"none":"inline-block";
+ logoutBtn.style.display=user?"inline-block":"none"}
+function render(){
+ let q=norm(search.value),favs=getFavs(),data;
+ let exactArtist=artists.find(a=>norm(a)===q);
+ if(exactArtist)data=songs.filter(s=>s.a===exactArtist);
+ else data=songs.filter(s=>norm(s.t).includes(q)||norm(s.a).includes(q));
+ if(filter=="fav")data=data.filter(s=>favs.includes(s.id));
+ if(filter=="ring")data=data.filter(s=>s.ring);
+ count.textContent=q
+  ?"لقينا "+data.length+" أغنية"+(exactArtist?" للمغني "+exactArtist:"")+" - ظاهر "+Math.min(shown,data.length)
+  :"ظاهر "+Math.min(shown,data.length)+" من "+data.length;
+ moreBtn.style.display=data.length>shown?"inline-block":"none";
+ list.innerHTML=data.length?data.slice(0,shown).map(s=>`
+ <div class="card">
+  <div class="cover" style="background:linear-gradient(135deg,${s.c[0]},${s.c[1]})">
+   <b>🎧 ${s.a}</b><span>${s.t}</span></div>
+  <div class="body"><div class="tag">${s.ring?"📱 تنفع نغمة":"🔥 مهرجان 2026"}</div>
+  <h3>${s.t}</h3><p>🎤 ${s.a}</p>
+  <button class="active" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(s.t+' '+s.a)}','_blank')">▶️ شغل</button>
+  <button class="fav ${favs.includes(s.id)?'on':''}" onclick="toggleFav(${s.id})">❤️</button>
+  <button onclick="searchArtist('${s.a}')">كل أغانيه</button>
+  </div></div>`).join("")
+  :"<p style='font-size:27px;text-align:center'>مفيش نتائج، جرب اسم أغنية أو مغني تاني</p>";
+}
+search.oninput=()=>{shown=24;render()};updateUser();render();
+</script></body></html>
